@@ -1,0 +1,1707 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        Smart Home Hardware Simulator
+    </title>
+
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+
+        header {
+            background: #111827;
+            color: white;
+            padding: 26px;
+        }
+
+
+        header h1 {
+            margin: 0;
+        }
+
+
+        header p {
+            margin-bottom: 0;
+            opacity: .75;
+        }
+
+
+        .container {
+            width: min(1200px, 94%);
+            margin: 24px auto 60px;
+        }
+
+
+        .connection {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow:
+                0 4px 18px rgba(0,0,0,.08);
+        }
+
+
+        .connection-line {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #9ca3af;
+        }
+
+
+        .dot.connected {
+            background: #16a34a;
+        }
+
+
+        .dot.error {
+            background: #dc2626;
+        }
+
+
+        .security {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #4b5563;
+        }
+
+
+        h2 {
+            margin-top: 32px;
+        }
+
+
+        .grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(290px, 1fr)
+                );
+
+            gap: 18px;
+        }
+
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow:
+                0 4px 18px rgba(0,0,0,.07);
+
+            border-top:
+                5px solid #9ca3af;
+        }
+
+
+        .card.ON {
+            border-top-color: #16a34a;
+        }
+
+
+        .card.OFF {
+            border-top-color: #6b7280;
+        }
+
+
+        .card.ERROR {
+            border-top-color: #dc2626;
+        }
+
+
+        .card.DISCONNECTED {
+            border-top-color: #111827;
+            opacity: .72;
+        }
+
+
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+
+        .type {
+            color: #6b7280;
+            font-size: 13px;
+            margin-top: 4px;
+            margin-bottom: 14px;
+        }
+
+
+        .line {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+
+        .badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: #e5e7eb;
+        }
+
+
+        .badge.ON {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+
+        .badge.ERROR {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+
+        .badge.DISCONNECTED {
+            background: #111827;
+            color: white;
+        }
+
+
+        button {
+            width: 100%;
+            border: 0;
+            padding: 11px;
+            margin-top: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+
+        .power {
+            background: #2563eb;
+            color: white;
+        }
+
+
+        .error {
+            background: #dc2626;
+            color: white;
+        }
+
+
+        .disconnect {
+            background: #111827;
+            color: white;
+        }
+
+
+        .restore {
+            background: #e5e7eb;
+        }
+
+
+        .snapshot {
+            background: #7c3aed;
+            color: white;
+        }
+
+
+        .special {
+            margin-top: 14px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 9px;
+        }
+
+
+        .switch {
+            padding: 12px;
+            margin-top: 10px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+
+        .camera {
+            min-height: 150px;
+            background: #111827;
+            color: white;
+            border-radius: 10px;
+            margin-top: 14px;
+            padding: 20px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+
+            text-align: center;
+        }
+
+
+        .camera-icon {
+            font-size: 38px;
+        }
+
+
+        #activityLog {
+            background: #111827;
+            color: #d1d5db;
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 260px;
+            overflow-y: auto;
+
+            font-family:
+                Consolas,
+                monospace;
+
+            font-size: 13px;
+        }
+
+
+        .log {
+            padding: 4px 0;
+            border-bottom:
+                1px solid rgba(255,255,255,.06);
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>
+        Smart Home Hardware Simulator
+    </h1>
+
+    <p>
+        Authenticated Firebase IoT client
+    </p>
+
+</header>
+
+
+<div class="container">
+
+
+    <div class="connection">
+
+        <div class="connection-line">
+
+            <div
+                id="connectionDot"
+                class="dot"
+            ></div>
+
+            <strong id="connectionStatus">
+                Starting...
+            </strong>
+
+        </div>
+
+
+        <div
+            id="deviceSummary"
+            class="security"
+        >
+            Waiting for authentication...
+        </div>
+
+
+        <div
+            id="securityStatus"
+            class="security"
+        >
+            Security: not authenticated
+        </div>
+
+    </div>
+
+
+    <h2>
+        Ground Floor
+    </h2>
+
+    <div
+        id="groundDevices"
+        class="grid"
+    ></div>
+
+
+    <h2>
+        First Floor
+    </h2>
+
+    <div
+        id="firstDevices"
+        class="grid"
+    ></div>
+
+
+    <h2>
+        Simulator Activity Log
+    </h2>
+
+    <div id="activityLog">
+
+        <div class="log">
+            Hardware simulator starting...
+        </div>
+
+    </div>
+
+</div>
+
+
+<script type="module">
+
+
+    /*
+     =========================================================
+     FIREBASE APP
+     =========================================================
+    */
+
+    import {
+        initializeApp
+    } from
+        "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+
+
+    /*
+     =========================================================
+     FIREBASE AUTH
+     =========================================================
+    */
+
+    import {
+        getAuth,
+        onAuthStateChanged,
+        signInAnonymously
+    } from
+        "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+    /*
+     =========================================================
+     REALTIME DATABASE
+     =========================================================
+    */
+
+    import {
+        getDatabase,
+        ref,
+        onValue,
+        update,
+        set
+    } from
+        "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+
+
+    /*
+     =========================================================
+     YOUR EXISTING FIREBASE WEB CONFIG
+
+     Replace these placeholders with the SAME
+     values from your working Checkpoint 10 file.
+     =========================================================
+    */
+
+    const firebaseConfig = {
+    apiKey: "AIzaSyAhu-NmMZx52f6VAGMNWYro9Yt34fQKJPw",
+    authDomain: "smarthomecontroller-8f61c.firebaseapp.com",
+    databaseURL: "https://smarthomecontroller-8f61c-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "smarthomecontroller-8f61c",
+    storageBucket: "smarthomecontroller-8f61c.firebasestorage.app",
+    messagingSenderId: "186939999973",
+    appId: "1:186939999973:web:76f949b1e66037ffb9760c",
+    measurementId: "G-W9LF89PSZ7"
+  };
+
+
+
+    /*
+     =========================================================
+     INITIALIZE
+     =========================================================
+    */
+
+    const firebaseApp =
+        initializeApp(
+            firebaseConfig
+        );
+
+
+    const auth =
+        getAuth(
+            firebaseApp
+        );
+
+
+    const database =
+        getDatabase(
+            firebaseApp
+        );
+
+
+    /*
+     =========================================================
+     ELEMENTS
+     =========================================================
+    */
+
+    const connectionDot =
+        document.getElementById(
+            "connectionDot"
+        );
+
+
+    const connectionStatus =
+        document.getElementById(
+            "connectionStatus"
+        );
+
+
+    const deviceSummary =
+        document.getElementById(
+            "deviceSummary"
+        );
+
+
+    const securityStatus =
+        document.getElementById(
+            "securityStatus"
+        );
+
+
+    const groundDevices =
+        document.getElementById(
+            "groundDevices"
+        );
+
+
+    const firstDevices =
+        document.getElementById(
+            "firstDevices"
+        );
+
+
+    const activityLog =
+        document.getElementById(
+            "activityLog"
+        );
+
+
+    /*
+     =========================================================
+     STATE
+     =========================================================
+    */
+
+    let latestDevices = {};
+
+    let realtimeListenerStarted =
+        false;
+
+
+    const cameraSnapshots = {};
+
+
+    /*
+     =========================================================
+     AUTHENTICATION
+
+     Wait for Firebase Authentication before
+     attaching the database listener.
+     =========================================================
+    */
+
+    connectionStatus.textContent =
+        "AUTHENTICATING";
+
+
+    securityStatus.textContent =
+        "Security: waiting for Firebase Authentication";
+
+
+    onAuthStateChanged(
+
+        auth,
+
+        async (user) => {
+
+
+            /*
+             Existing authenticated anonymous session.
+            */
+
+            if (
+                user
+            ) {
+
+                connectionStatus.textContent =
+                    "AUTHENTICATED";
+
+
+                securityStatus.textContent =
+                    `Security: anonymous authenticated client • UID ${user.uid.substring(0, 8)}...`;
+
+
+                addLog(
+                    "Firebase anonymous authentication successful"
+                );
+
+
+                startRealtimeDatabase();
+
+
+                return;
+            }
+
+
+            /*
+             No session:
+             create anonymous user.
+            */
+
+            try {
+
+                await signInAnonymously(
+                    auth
+                );
+
+            } catch (
+                error
+            ) {
+
+                connectionDot.className =
+                    "dot error";
+
+
+                connectionStatus.textContent =
+                    "AUTHENTICATION ERROR";
+
+
+                securityStatus.textContent =
+                    error.message;
+
+
+                addLog(
+                    `Authentication error: ${error.message}`
+                );
+            }
+        }
+    );
+
+
+    /*
+     =========================================================
+     START DATABASE AFTER AUTH
+     =========================================================
+    */
+
+    function startRealtimeDatabase() {
+
+
+        if (
+            realtimeListenerStarted
+        ) {
+
+            return;
+        }
+
+
+        realtimeListenerStarted =
+            true;
+
+
+        const devicesRef =
+            ref(
+                database,
+                "devices"
+            );
+
+
+        onValue(
+
+            devicesRef,
+
+            (snapshot) => {
+
+                latestDevices =
+                    snapshot.val() || {};
+
+
+                connectionDot.className =
+                    "dot connected";
+
+
+                connectionStatus.textContent =
+                    "AUTHENTICATED + CONNECTED";
+
+
+                const count =
+                    Object.keys(
+                        latestDevices
+                    ).length;
+
+
+                deviceSummary.textContent =
+                    `${count} device(s) securely synchronized with Firebase`;
+
+
+                renderDevices();
+            },
+
+            (error) => {
+
+                connectionDot.className =
+                    "dot error";
+
+
+                connectionStatus.textContent =
+                    "DATABASE ACCESS ERROR";
+
+
+                deviceSummary.textContent =
+                    error.message;
+
+
+                addLog(
+                    `Database error: ${error.message}`
+                );
+            }
+        );
+    }
+
+
+    /*
+     =========================================================
+     RENDER DEVICES
+     =========================================================
+    */
+
+    function renderDevices() {
+
+        groundDevices.innerHTML =
+            "";
+
+
+        firstDevices.innerHTML =
+            "";
+
+
+        Object
+            .values(
+                latestDevices
+            )
+            .sort(
+                (a, b) =>
+                    (
+                        a.name || ""
+                    ).localeCompare(
+                        b.name || ""
+                    )
+            )
+            .forEach(
+                device => {
+
+
+                    const card =
+                        createDeviceCard(
+                            device
+                        );
+
+
+                    if (
+                        device.floorId ===
+                        "first"
+                    ) {
+
+                        firstDevices.appendChild(
+                            card
+                        );
+
+                    } else {
+
+                        groundDevices.appendChild(
+                            card
+                        );
+                    }
+                }
+            );
+    }
+
+
+    /*
+     =========================================================
+     DEVICE CARD
+     =========================================================
+    */
+
+    function createDeviceCard(
+        device
+    ) {
+
+        const status =
+            device.status ||
+            "DISCONNECTED";
+
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+
+        card.className =
+            `card ${status}`;
+
+
+        card.innerHTML = `
+
+            <div class="title">
+                ${escapeHtml(
+                    device.name ||
+                    device.id
+                )}
+            </div>
+
+            <div class="type">
+                ${escapeHtml(
+                    device.type ||
+                    "UNKNOWN"
+                )}
+            </div>
+
+            <div class="line">
+                <strong>ID:</strong>
+                ${escapeHtml(device.id || "-")}
+            </div>
+
+            <div class="line">
+                <strong>Room:</strong>
+                ${escapeHtml(device.room || "-")}
+            </div>
+
+            <div class="line">
+                <strong>Grid:</strong>
+                Row ${device.row ?? "-"},
+                Column ${device.column ?? "-"}
+            </div>
+
+            <span class="badge ${status}">
+                ${escapeHtml(status)}
+            </span>
+        `;
+
+
+        /*
+         LIGHT SCHEDULE
+        */
+
+        if (
+            device.type ===
+            "LIGHT"
+        ) {
+
+            const section =
+                document.createElement(
+                    "div"
+                );
+
+
+            section.className =
+                "special";
+
+
+            section.innerHTML = `
+
+                <strong>
+                    Automatic Schedule
+                </strong>
+
+                <div>
+                    ${
+                        device.scheduleEnabled
+                            ? "ENABLED"
+                            : "DISABLED"
+                    }
+                </div>
+
+                <div>
+                    ON
+                    ${formatTime(
+                        device.scheduleOnHour ?? 18,
+                        device.scheduleOnMinute ?? 0
+                    )}
+                    →
+                    OFF
+                    ${formatTime(
+                        device.scheduleOffHour ?? 23,
+                        device.scheduleOffMinute ?? 0
+                    )}
+                </div>
+            `;
+
+
+            card.appendChild(
+                section
+            );
+        }
+
+
+        /*
+         IRON SAFETY INFORMATION
+        */
+
+        if (
+            device.type ===
+            "IRON"
+        ) {
+
+            const section =
+                document.createElement(
+                    "div"
+                );
+
+
+            section.className =
+                "special";
+
+
+            section.innerHTML = `
+
+                <strong>
+                    Safety Device
+                </strong>
+
+                <div>
+                    Max ON:
+                    ${
+                        device.maxOnDurationSeconds ??
+                        0
+                    }
+                    seconds
+                </div>
+
+                <div>
+                    Timer:
+                    ${
+                        device.status === "ON" &&
+                        (
+                            device.turnedOnAt ?? 0
+                        ) > 0
+
+                            ? "ACTIVE"
+
+                            : "NOT ACTIVE"
+                    }
+                </div>
+            `;
+
+
+            card.appendChild(
+                section
+            );
+        }
+
+
+        /*
+         CAMERA
+        */
+
+        if (
+            device.type ===
+            "CAMERA"
+        ) {
+
+            card.appendChild(
+                createCamera(
+                    device
+                )
+            );
+        }
+
+
+        /*
+         MULTI SWITCH
+        */
+
+        if (
+            device.type ===
+            "MULTI_SWITCH"
+        ) {
+
+            card.appendChild(
+                createMultiSwitch(
+                    device
+                )
+            );
+
+        } else {
+
+            card.appendChild(
+                createPowerButton(
+                    device
+                )
+            );
+        }
+
+
+        /*
+         ERROR/DISCONNECT/RESTORE
+        */
+
+        card.appendChild(
+            createHardwareControls(
+                device
+            )
+        );
+
+
+        return card;
+    }
+
+
+    /*
+     =========================================================
+     NORMAL POWER
+     =========================================================
+    */
+
+    function createPowerButton(
+        device
+    ) {
+
+        const wrapper =
+            document.createElement(
+                "div"
+            );
+
+
+        const button =
+            document.createElement(
+                "button"
+            );
+
+
+        button.className =
+            "power";
+
+
+        button.disabled =
+            device.status !==
+            "ON" &&
+
+            device.status !==
+            "OFF";
+
+
+        button.textContent =
+            device.status === "ON"
+
+                ? "TURN OFF FROM HARDWARE"
+
+                : "TURN ON FROM HARDWARE";
+
+
+        button.onclick =
+            async () => {
+
+
+                const newStatus =
+                    device.status ===
+                    "ON"
+
+                        ? "OFF"
+
+                        : "ON";
+
+
+                const changes = {
+
+                    status:
+                        newStatus
+                };
+
+
+                if (
+                    device.type ===
+                    "IRON"
+                ) {
+
+                    changes.turnedOnAt =
+                        newStatus ===
+                        "ON"
+
+                            ? Date.now()
+
+                            : 0;
+                }
+
+
+                await update(
+
+                    ref(
+                        database,
+                        `devices/${device.id}`
+                    ),
+
+                    changes
+                );
+
+
+                addLog(
+                    `${device.name}: ${newStatus}`
+                );
+            };
+
+
+        wrapper.appendChild(
+            button
+        );
+
+
+        return wrapper;
+    }
+
+
+    /*
+     =========================================================
+     CAMERA
+     =========================================================
+    */
+
+    function createCamera(
+        device
+    ) {
+
+        const wrapper =
+            document.createElement(
+                "div"
+            );
+
+
+        const preview =
+            document.createElement(
+                "div"
+            );
+
+
+        preview.className =
+            "camera";
+
+
+        const snapshot =
+            cameraSnapshots[
+                device.id
+            ];
+
+
+        preview.innerHTML = `
+
+            <div class="camera-icon">
+                📷
+            </div>
+
+            <strong>
+                ${
+                    device.status ===
+                    "ON"
+
+                        ? "MOCK CAMERA ONLINE"
+
+                        : "CAMERA NOT STREAMING"
+                }
+            </strong>
+
+            <div>
+                ${escapeHtml(
+                    device.mockImageUrl ||
+                    "No mock URI"
+                )}
+            </div>
+
+            <small>
+                ${
+                    snapshot
+
+                        ? "Snapshot: " +
+                            new Date(
+                                snapshot
+                            ).toLocaleTimeString()
+
+                        : "No snapshot captured"
+                }
+            </small>
+        `;
+
+
+        wrapper.appendChild(
+            preview
+        );
+
+
+        const button =
+            document.createElement(
+                "button"
+            );
+
+
+        button.className =
+            "snapshot";
+
+
+        button.disabled =
+            device.status !==
+            "ON";
+
+
+        button.textContent =
+            "TAKE MOCK SNAPSHOT";
+
+
+        button.onclick =
+            () => {
+
+                cameraSnapshots[
+                    device.id
+                ] =
+                    Date.now();
+
+
+                addLog(
+                    `${device.name}: mock snapshot`
+                );
+
+
+                renderDevices();
+            };
+
+
+        wrapper.appendChild(
+            button
+        );
+
+
+        return wrapper;
+    }
+
+
+    /*
+     =========================================================
+     MULTI SWITCH
+     =========================================================
+    */
+
+    function createMultiSwitch(
+        device
+    ) {
+
+        const section =
+            document.createElement(
+                "div"
+            );
+
+
+        section.className =
+            "special";
+
+
+        const title =
+            document.createElement(
+                "strong"
+            );
+
+
+        title.textContent =
+            "Individual Hardware Switches";
+
+
+        section.appendChild(
+            title
+        );
+
+
+        const switches =
+            device.switches || {};
+
+
+        Object
+            .entries(
+                switches
+            )
+            .sort(
+                ([a], [b]) =>
+                    a.localeCompare(
+                        b
+                    )
+            )
+            .forEach(
+                (
+                    [
+                        switchId,
+                        channel
+                    ]
+                ) => {
+
+
+                    const box =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    box.className =
+                        "switch";
+
+
+                    box.innerHTML = `
+
+                        <strong>
+                            ${escapeHtml(
+                                channel.name ||
+                                switchId
+                            )}
+                        </strong>
+
+                        <div>
+                            Status:
+                            ${
+                                escapeHtml(
+                                    channel.status ||
+                                    "OFF"
+                                )
+                            }
+                        </div>
+                    `;
+
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    button.className =
+                        "power";
+
+
+                    button.disabled =
+                        device.status ===
+                        "ERROR" ||
+
+                        device.status ===
+                        "DISCONNECTED";
+
+
+                    button.textContent =
+                        channel.status ===
+                        "ON"
+
+                            ? "TURN SWITCH OFF"
+
+                            : "TURN SWITCH ON";
+
+
+                    button.onclick =
+                        async () => {
+
+
+                            const newStatus =
+                                channel.status ===
+                                "ON"
+
+                                    ? "OFF"
+
+                                    : "ON";
+
+
+                            const future =
+                                Object
+                                    .entries(
+                                        switches
+                                    )
+                                    .map(
+                                        (
+                                            [
+                                                id,
+                                                data
+                                            ]
+                                        ) => {
+
+                                            if (
+                                                id ===
+                                                switchId
+                                            ) {
+
+                                                return newStatus;
+                                            }
+
+
+                                            return (
+                                                data.status ||
+                                                "OFF"
+                                            );
+                                        }
+                                    );
+
+
+                            const overall =
+                                future.some(
+                                    state =>
+                                        state === "ON"
+                                )
+
+                                    ? "ON"
+
+                                    : "OFF";
+
+
+                            const changes = {};
+
+
+                            changes[
+                                `switches/${switchId}/status`
+                            ] =
+                                newStatus;
+
+
+                            changes.status =
+                                overall;
+
+
+                            await update(
+
+                                ref(
+                                    database,
+                                    `devices/${device.id}`
+                                ),
+
+                                changes
+                            );
+
+
+                            addLog(
+                                `${device.name} / ` +
+                                `${channel.name}: ${newStatus}`
+                            );
+                        };
+
+
+                    box.appendChild(
+                        button
+                    );
+
+
+                    section.appendChild(
+                        box
+                    );
+                }
+            );
+
+
+        return section;
+    }
+
+
+    /*
+     =========================================================
+     ERROR / DISCONNECT / RESTORE
+     =========================================================
+    */
+
+    function createHardwareControls(
+        device
+    ) {
+
+        const wrapper =
+            document.createElement(
+                "div"
+            );
+
+
+        const errorButton =
+            document.createElement(
+                "button"
+            );
+
+
+        errorButton.className =
+            "error";
+
+
+        errorButton.textContent =
+            "SIMULATE ERROR";
+
+
+        errorButton.onclick =
+            async () => {
+
+                await set(
+
+                    ref(
+                        database,
+                        `devices/${device.id}/status`
+                    ),
+
+                    "ERROR"
+                );
+
+
+                addLog(
+                    `${device.name}: ERROR`
+                );
+            };
+
+
+        wrapper.appendChild(
+            errorButton
+        );
+
+
+        const disconnectButton =
+            document.createElement(
+                "button"
+            );
+
+
+        disconnectButton.className =
+            "disconnect";
+
+
+        disconnectButton.textContent =
+            "DISCONNECT";
+
+
+        disconnectButton.onclick =
+            async () => {
+
+                await set(
+
+                    ref(
+                        database,
+                        `devices/${device.id}/status`
+                    ),
+
+                    "DISCONNECTED"
+                );
+
+
+                addLog(
+                    `${device.name}: DISCONNECTED`
+                );
+            };
+
+
+        wrapper.appendChild(
+            disconnectButton
+        );
+
+
+        const restoreButton =
+            document.createElement(
+                "button"
+            );
+
+
+        restoreButton.className =
+            "restore";
+
+
+        restoreButton.textContent =
+            "RESTORE TO OFF";
+
+
+        restoreButton.onclick =
+            async () => {
+
+
+                const changes = {
+
+                    status:
+                        "OFF"
+                };
+
+
+                if (
+                    device.type ===
+                    "IRON"
+                ) {
+
+                    changes.turnedOnAt =
+                        0;
+                }
+
+
+                await update(
+
+                    ref(
+                        database,
+                        `devices/${device.id}`
+                    ),
+
+                    changes
+                );
+
+
+                addLog(
+                    `${device.name}: restored to OFF`
+                );
+            };
+
+
+        wrapper.appendChild(
+            restoreButton
+        );
+
+
+        return wrapper;
+    }
+
+
+    /*
+     =========================================================
+     TIME FORMAT
+     =========================================================
+    */
+
+    function formatTime(
+        hour,
+        minute
+    ) {
+
+        return (
+            String(hour)
+                .padStart(
+                    2,
+                    "0"
+                )
+            +
+            ":"
+            +
+            String(minute)
+                .padStart(
+                    2,
+                    "0"
+                )
+        );
+    }
+
+
+    /*
+     =========================================================
+     ACTIVITY LOG
+     =========================================================
+    */
+
+    function addLog(
+        message
+    ) {
+
+        const line =
+            document.createElement(
+                "div"
+            );
+
+
+        line.className =
+            "log";
+
+
+        line.textContent =
+            `[${new Date().toLocaleTimeString()}] ${message}`;
+
+
+        activityLog.prepend(
+            line
+        );
+    }
+
+
+    /*
+     =========================================================
+     HTML ESCAPE
+     =========================================================
+    */
+
+    function escapeHtml(
+        value
+    ) {
+
+        return String(
+            value
+        )
+            .replaceAll(
+                "&",
+                "&amp;"
+            )
+            .replaceAll(
+                "<",
+                "&lt;"
+            )
+            .replaceAll(
+                ">",
+                "&gt;"
+            )
+            .replaceAll(
+                '"',
+                "&quot;"
+            )
+            .replaceAll(
+                "'",
+                "&#039;"
+            );
+    }
+
+
+</script>
+
+
+</body>
+
+</html>

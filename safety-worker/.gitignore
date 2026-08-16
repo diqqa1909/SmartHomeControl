@@ -1,0 +1,7 @@
+node_modules/
+
+serviceAccountKey.json
+service-account*.json
+
+.env
+*.log

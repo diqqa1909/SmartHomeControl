@@ -1,57 +1,77 @@
 package com.example.smarthomecontrol.ui.theme
 
 import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+/**
+ * Smart Home Control uses a single, intentional dark "control room" palette
+ * rather than the light/dark system toggle or Material You dynamic color —
+ * device status (ON / OFF / ERROR / DISCONNECTED) needs to read the same way
+ * on every phone, so we don't let wallpaper-derived color reassign meaning.
+ */
+private val SmartHomeColorScheme = darkColorScheme(
+    primary = AccentCyan,
+    onPrimary = BackgroundDeep,
+    primaryContainer = AccentCyanDim,
+    onPrimaryContainer = TextPrimary,
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    secondary = AccentViolet,
+    onSecondary = BackgroundDeep,
+    secondaryContainer = AccentVioletDim,
+    onSecondaryContainer = TextPrimary,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = StatusOnColor,
+    onTertiary = BackgroundDeep,
+    tertiaryContainer = StatusOnContainer,
+    onTertiaryContainer = StatusOnColor,
+
+    error = StatusErrorColor,
+    onError = BackgroundDeep,
+    errorContainer = StatusErrorContainer,
+    onErrorContainer = StatusErrorColor,
+
+    background = BackgroundDeep,
+    onBackground = TextPrimary,
+
+    surface = SurfaceBase,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceElevated,
+    onSurfaceVariant = TextSecondary,
+
+    outline = OutlineStrong,
+    outlineVariant = OutlineSubtle,
+
+    inverseSurface = TextPrimary,
+    inverseOnSurface = BackgroundDeep,
+    inversePrimary = AccentCyanDim,
+
+    scrim = Color.Black
 )
 
 @Composable
 fun SmartHomeControlTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val view = LocalView.current
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            window.statusBarColor = BackgroundDeep.toArgb()
+            window.navigationBarColor = BackgroundDeep.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
+        }
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = SmartHomeColorScheme,
         typography = Typography,
         content = content
     )
