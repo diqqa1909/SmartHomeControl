@@ -2,11 +2,13 @@ package com.example.smarthomecontrol.ui.dashboard
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -14,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,163 +27,126 @@ import com.example.smarthomecontrol.data.model.SmartDevice
 
 @Composable
 fun DashboardScreen(
-
     devices: List<SmartDevice>,
-
     floors: List<HomeFloor>,
-
     selectedFloorId: String,
-
     infoMessage: String,
-
     onFloorSelected: (String) -> Unit,
-
     onDeviceToggle: (SmartDevice) -> Unit,
-
     onSwitchToggle: (
         device: SmartDevice,
         switchId: String
     ) -> Unit
 ) {
 
-
     /*
      ==========================================================
-     FILTER DEVICES ACCORDING TO FLOOR
+     FILTER DEVICES BY FLOOR
      ==========================================================
-    */
+     */
 
     val filteredDevices =
 
-        if (
-            selectedFloorId == "all"
-        ) {
+        if (selectedFloorId == "all") {
 
             devices
 
         } else {
 
-            devices.filter {
-                    device ->
+            devices.filter { device ->
 
-                device.floorId ==
-                        selectedFloorId
+                device.floorId == selectedFloorId
             }
         }
 
 
     /*
-     Find the complete HomeFloor object
-     currently selected.
-    */
+     Find selected floor.
+     */
 
     val selectedFloor =
 
-        floors.find {
-                floor ->
+        floors.find { floor ->
 
-            floor.id ==
-                    selectedFloorId
+            floor.id == selectedFloorId
         }
 
 
     /*
      ==========================================================
-     MAIN SCROLLING DASHBOARD
+     MAIN DASHBOARD
      ==========================================================
-    */
+     */
 
     LazyColumn(
 
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(16.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
 
         verticalArrangement =
             Arrangement.spacedBy(12.dp)
     ) {
 
-
         /*
          ======================================================
-         TITLE
+         HEADER
          ======================================================
-        */
+         */
 
         item {
 
             Text(
-
-                text =
-                    "Smart Home Dashboard",
-
+                text = "Smart Home Dashboard",
                 style =
                     MaterialTheme
                         .typography
                         .headlineMedium
             )
 
-
             Spacer(
                 modifier =
                     Modifier.height(6.dp)
             )
 
-
             Text(
-
-                text =
-                    infoMessage,
-
+                text = infoMessage,
                 style =
                     MaterialTheme
                         .typography
                         .bodyMedium
             )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(12.dp)
-            )
         }
 
 
         /*
          ======================================================
-         HOME OVERVIEW
+         HOME SUMMARY
          ======================================================
-        */
+         */
 
         item {
 
             DashboardSummaryCard(
-
-                devices =
-                    devices,
-
-                floors =
-                    floors
+                devices = devices,
+                floors = floors
             )
         }
 
 
         /*
          ======================================================
-         FLOOR SELECTOR
+         FLOOR SELECTION
          ======================================================
-        */
+         */
 
         item {
 
             FloorSelectionSection(
 
-                floors =
-                    floors,
+                floors = floors,
 
-                devices =
-                    devices,
+                devices = devices,
 
                 selectedFloorId =
                     selectedFloorId,
@@ -194,25 +160,16 @@ fun DashboardScreen(
         /*
          ======================================================
          FLOOR PLAN
-
-         Show floor plan only when a specific
-         floor is selected.
-
-         "All Devices" does not have one combined
-         floor map.
          ======================================================
-        */
+         */
 
-        if (
-            selectedFloor != null
-        ) {
+        if (selectedFloor != null) {
 
             item {
 
                 FloorPlanView(
 
-                    floor =
-                        selectedFloor,
+                    floor = selectedFloor,
 
                     devices =
                         filteredDevices
@@ -223,47 +180,33 @@ fun DashboardScreen(
 
         /*
          ======================================================
-         SELECTED SECTION TITLE
+         DEVICE SECTION TITLE
          ======================================================
-        */
+         */
 
         item {
-
-
-            val sectionTitle =
-
-                if (
-                    selectedFloorId ==
-                    "all"
-                ) {
-
-                    "All Devices"
-
-                } else {
-
-                    selectedFloor
-                        ?.name
-                        ?: "Selected Floor"
-                }
-
 
             Text(
 
                 text =
-                    sectionTitle,
+
+                    if (
+                        selectedFloorId == "all"
+                    ) {
+
+                        "All Devices"
+
+                    } else {
+
+                        selectedFloor?.name
+                            ?: "Selected Floor"
+                    },
 
                 style =
                     MaterialTheme
                         .typography
                         .headlineSmall
             )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(2.dp)
-            )
-
 
             Text(
 
@@ -280,13 +223,11 @@ fun DashboardScreen(
 
         /*
          ======================================================
-         EMPTY FLOOR
+         EMPTY STATE
          ======================================================
-        */
+         */
 
-        if (
-            filteredDevices.isEmpty()
-        ) {
+        if (filteredDevices.isEmpty()) {
 
             item {
 
@@ -295,16 +236,14 @@ fun DashboardScreen(
                         Modifier.fillMaxWidth()
                 ) {
 
-                    Column(
+                    Text(
+
+                        text =
+                            "No devices are assigned to this floor.",
+
                         modifier =
                             Modifier.padding(20.dp)
-                    ) {
-
-                        Text(
-                            text =
-                                "No devices are assigned to this floor."
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -314,27 +253,22 @@ fun DashboardScreen(
          ======================================================
          DEVICE CARDS
          ======================================================
-        */
+         */
 
         items(
 
-            items =
-                filteredDevices,
+            items = filteredDevices,
 
-            key = {
-                    device ->
+            key = { device ->
 
                 device.id
             }
 
         ) { device ->
 
-
             DeviceCard(
 
-                device =
-                    device,
-
+                device = device,
 
                 onDeviceToggle = {
 
@@ -343,8 +277,8 @@ fun DashboardScreen(
                     )
                 },
 
-
                 onSwitchToggle = {
+
                         switchId ->
 
                     onSwitchToggle(
@@ -355,10 +289,6 @@ fun DashboardScreen(
             )
         }
 
-
-        /*
-         Bottom spacing.
-        */
 
         item {
 
@@ -373,9 +303,9 @@ fun DashboardScreen(
 
 /*
  ================================================================
- HOME OVERVIEW
+ SUMMARY CARD
  ================================================================
-*/
+ */
 
 @Composable
 private fun DashboardSummaryCard(
@@ -385,21 +315,17 @@ private fun DashboardSummaryCard(
     floors: List<HomeFloor>
 ) {
 
-
     val errorCount =
 
-        devices.count {
-                device ->
+        devices.count { device ->
 
-            device.status ==
-                    "ERROR"
+            device.status == "ERROR"
         }
 
 
     val disconnectedCount =
 
-        devices.count {
-                device ->
+        devices.count { device ->
 
             device.status ==
                     "DISCONNECTED"
@@ -423,7 +349,6 @@ private fun DashboardSummaryCard(
                 Modifier.padding(20.dp)
         ) {
 
-
             Text(
 
                 text =
@@ -435,36 +360,30 @@ private fun DashboardSummaryCard(
                         .titleLarge
             )
 
-
             Spacer(
                 modifier =
                     Modifier.height(12.dp)
             )
-
 
             Text(
                 text =
                     "Floors: ${floors.size}"
             )
 
-
             Text(
                 text =
                     "Total Devices: ${devices.size}"
             )
-
 
             Text(
                 text =
                     "Available Devices: $availableCount"
             )
 
-
             Text(
                 text =
                     "Errors: $errorCount"
             )
-
 
             Text(
                 text =
@@ -477,9 +396,9 @@ private fun DashboardSummaryCard(
 
 /*
  ================================================================
- FLOOR SELECTOR
+ FLOOR SELECTION
  ================================================================
-*/
+ */
 
 @Composable
 private fun FloorSelectionSection(
@@ -493,7 +412,6 @@ private fun FloorSelectionSection(
     onFloorSelected: (String) -> Unit
 ) {
 
-
     Card(
         modifier =
             Modifier.fillMaxWidth()
@@ -503,7 +421,6 @@ private fun FloorSelectionSection(
             modifier =
                 Modifier.padding(20.dp)
         ) {
-
 
             Text(
 
@@ -516,7 +433,6 @@ private fun FloorSelectionSection(
                         .titleLarge
             )
 
-
             Spacer(
                 modifier =
                     Modifier.height(12.dp)
@@ -524,14 +440,11 @@ private fun FloorSelectionSection(
 
 
             /*
-             =====================================================
              ALL DEVICES
-             =====================================================
-            */
+             */
 
             if (
-                selectedFloorId ==
-                "all"
+                selectedFloorId == "all"
             ) {
 
                 Button(
@@ -583,29 +496,19 @@ private fun FloorSelectionSection(
 
 
             /*
-             =====================================================
              INDIVIDUAL FLOORS
-             =====================================================
-            */
+             */
 
-            floors.forEach {
-                    floor ->
-
+            floors.forEach { floor ->
 
                 val deviceCount =
 
-                    devices.count {
-                            device ->
+                    devices.count { device ->
 
                         device.floorId ==
                                 floor.id
                     }
 
-
-                /*
-                 Selected floor uses filled Button.
-                 Other floors use OutlinedButton.
-                */
 
                 if (
                     selectedFloorId ==
@@ -661,7 +564,6 @@ private fun FloorSelectionSection(
                         Modifier.height(4.dp)
                 )
 
-
                 Text(
 
                     text =
@@ -674,7 +576,6 @@ private fun FloorSelectionSection(
                             .typography
                             .bodySmall
                 )
-
 
                 Spacer(
                     modifier =
@@ -690,7 +591,7 @@ private fun FloorSelectionSection(
  ================================================================
  DEVICE CARD
  ================================================================
-*/
+ */
 
 @Composable
 private fun DeviceCard(
@@ -701,7 +602,6 @@ private fun DeviceCard(
 
     onSwitchToggle: (String) -> Unit
 ) {
-
 
     Card(
         modifier =
@@ -715,13 +615,17 @@ private fun DeviceCard(
 
 
             /*
-             DEVICE NAME
-            */
+             ====================================================
+             DEVICE HEADER
+             ====================================================
+             */
 
             Text(
 
                 text =
-                    device.name,
+                    deviceIcon(device) +
+                            "  " +
+                            device.name,
 
                 style =
                     MaterialTheme
@@ -736,23 +640,22 @@ private fun DeviceCard(
             )
 
 
-            /*
-             DEVICE INFORMATION
-            */
-
             Text(
+
                 text =
-                    "Type: ${device.type}"
+                    "Device type: ${device.type}"
             )
 
 
             Text(
+
                 text =
                     "Room: ${device.room}"
             )
 
 
             Text(
+
                 text =
                     "Floor: ${device.floorId}"
             )
@@ -761,7 +664,7 @@ private fun DeviceCard(
             Text(
 
                 text =
-                    "Grid Position: Row ${device.row}, " +
+                    "Position: Row ${device.row}, " +
                             "Column ${device.column}"
             )
 
@@ -773,90 +676,564 @@ private fun DeviceCard(
 
 
             /*
-             STATUS
-            */
+             ====================================================
+             STATUS DISPLAY
+             ====================================================
+             */
 
-            Text(
-
-                text =
-                    "Status: ${device.status}",
-
-                style =
-                    MaterialTheme
-                        .typography
-                        .titleMedium
+            StatusBadge(
+                status =
+                    device.status
             )
 
 
             /*
-             =====================================================
-             MULTI-SWITCH
-             =====================================================
-            */
+             ====================================================
+             DEVICE-SPECIFIC INTERFACE
+             ====================================================
+             */
 
-            if (
-                device.type ==
-                "MULTI_SWITCH"
+            Spacer(
+                modifier =
+                    Modifier.height(16.dp)
+            )
+
+
+            when (
+                device.type.uppercase()
             ) {
 
+                "LIGHT" -> {
 
-                Spacer(
-                    modifier =
-                        Modifier.height(16.dp)
-                )
+                    LightInterface(
+
+                        device =
+                            device,
+
+                        onToggle =
+                            onDeviceToggle
+                    )
+                }
 
 
-                HorizontalDivider()
+                "OUTLET" -> {
+
+                    OutletInterface(
+
+                        device =
+                            device,
+
+                        onToggle =
+                            onDeviceToggle
+                    )
+                }
 
 
-                Spacer(
-                    modifier =
-                        Modifier.height(12.dp)
-                )
+                "IRON" -> {
 
+                    IronInterface(
+
+                        device =
+                            device,
+
+                        onToggle =
+                            onDeviceToggle
+                    )
+                }
+
+
+                "CAMERA" -> {
+
+                    CameraInterface(
+
+                        device =
+                            device
+                    )
+                }
+
+
+                "MULTI_SWITCH" -> {
+
+                    MultiSwitchInterface(
+
+                        device =
+                            device,
+
+                        onSwitchToggle =
+                            onSwitchToggle
+                    )
+                }
+
+
+                else -> {
+
+                    GenericDeviceInterface(
+
+                        device =
+                            device,
+
+                        onToggle =
+                            onDeviceToggle
+                    )
+                }
+            }
+        }
+    }
+}
+
+
+/*
+ ================================================================
+ STATUS BADGE
+ ================================================================
+ */
+
+@Composable
+private fun StatusBadge(
+
+    status: String
+) {
+
+    val text =
+
+        when (
+            status.uppercase()
+        ) {
+
+            "ON" ->
+                "● ON"
+
+            "OFF" ->
+                "● OFF"
+
+            "ERROR" ->
+                "⚠ ERROR"
+
+            "DISCONNECTED" ->
+                "○ DISCONNECTED"
+
+            else ->
+                "● $status"
+        }
+
+
+    Surface(
+
+        modifier =
+            Modifier.fillMaxWidth(),
+
+        tonalElevation =
+            2.dp
+    ) {
+
+        Text(
+
+            text =
+                text,
+
+            modifier =
+                Modifier.padding(12.dp),
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+    }
+}
+
+
+/*
+ ================================================================
+ LIGHT INTERFACE
+ ================================================================
+ */
+
+@Composable
+private fun LightInterface(
+
+    device: SmartDevice,
+
+    onToggle: () -> Unit
+) {
+
+    Column {
+
+        Text(
+
+            text =
+                "Lighting Control",
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(6.dp)
+        )
+
+        Text(
+
+            text =
+                "Control the room light remotely."
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(12.dp)
+        )
+
+        PowerButton(
+
+            status =
+                device.status,
+
+            onToggle =
+                onToggle
+        )
+    }
+}
+
+
+/*
+ ================================================================
+ OUTLET INTERFACE
+ ================================================================
+ */
+
+@Composable
+private fun OutletInterface(
+
+    device: SmartDevice,
+
+    onToggle: () -> Unit
+) {
+
+    Column {
+
+        Text(
+
+            text =
+                "Electrical Outlet Control",
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(6.dp)
+        )
+
+        Text(
+
+            text =
+                "Switch the connected outlet remotely."
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(12.dp)
+        )
+
+        PowerButton(
+
+            status =
+                device.status,
+
+            onToggle =
+                onToggle
+        )
+    }
+}
+
+
+/*
+ ================================================================
+ IRON INTERFACE
+ ================================================================
+ */
+
+@Composable
+private fun IronInterface(
+
+    device: SmartDevice,
+
+    onToggle: () -> Unit
+) {
+
+    Column {
+
+        Text(
+
+            text =
+                "Safety-Critical Iron",
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
+
+
+        /*
+         Safety information
+         */
+
+        val durationMinutes =
+
+            device.maxOnDurationSeconds / 60L
+
+
+        Text(
+
+            text =
+                "Maximum continuous ON duration: " +
+                        "$durationMinutes minute(s)"
+        )
+
+
+        Spacer(
+            modifier =
+                Modifier.height(4.dp)
+        )
+
+
+        if (
+            device.turnedOnAt > 0L
+        ) {
+
+            Text(
+
+                text =
+                    "A safety timer timestamp is currently recorded."
+            )
+
+        } else {
+
+            Text(
+
+                text =
+                    "No active safety timer."
+            )
+        }
+
+
+        Spacer(
+            modifier =
+                Modifier.height(12.dp)
+        )
+
+
+        PowerButton(
+
+            status =
+                device.status,
+
+            onToggle =
+                onToggle
+        )
+
+
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
+
+
+        Text(
+
+            text =
+                "Safety shutdown should be enforced by the backend."
+        )
+    }
+}
+
+
+/*
+ ================================================================
+ CAMERA INTERFACE
+ ================================================================
+ */
+
+@Composable
+private fun CameraInterface(
+
+    device: SmartDevice
+) {
+
+    Column {
+
+        Text(
+
+            text =
+                "Security Camera",
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
+
+
+        Text(
+
+            text =
+                "Camera status: ${device.status}"
+        )
+
+
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
+
+
+        Text(
+
+            text =
+                "Mock camera source:"
+        )
+
+
+        Spacer(
+            modifier =
+                Modifier.height(4.dp)
+        )
+
+
+        if (
+            device.mockImageUrl.isBlank()
+        ) {
+
+            Text(
+
+                text =
+                    "No mock image source configured."
+            )
+
+        } else {
+
+            Card(
+                modifier =
+                    Modifier.fillMaxWidth()
+            ) {
 
                 Text(
 
                     text =
-                        "Individual Switches",
+                        device.mockImageUrl,
 
-                    style =
-                        MaterialTheme
-                            .typography
-                            .titleMedium
-                )
-
-
-                Spacer(
                     modifier =
-                        Modifier.height(12.dp)
+                        Modifier.padding(16.dp)
                 )
+            }
+        }
 
 
-                val switches =
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
 
-                    device
-                        .switches
-                        .toSortedMap()
+
+        Text(
+
+            text =
+                "Camera display is simulated for this project."
+        )
+    }
+}
 
 
-                switches.forEach {
-                        (
+/*
+ ================================================================
+ MULTI-SWITCH INTERFACE
+ ================================================================
+ */
+
+@Composable
+private fun MultiSwitchInterface(
+
+    device: SmartDevice,
+
+    onSwitchToggle: (String) -> Unit
+) {
+
+    Column {
+
+        Text(
+
+            text =
+                "Multi-Switch Control",
+
+            style =
+                MaterialTheme
+                    .typography
+                    .titleMedium
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(8.dp)
+        )
+
+
+        Text(
+
+            text =
+                "Control each switch channel independently."
+        )
+
+        Spacer(
+            modifier =
+                Modifier.height(12.dp)
+        )
+
+
+        if (
+            device.switches.isEmpty()
+        ) {
+
+            Text(
+
+                text =
+                    "No switch channels configured."
+            )
+
+        } else {
+
+            device.switches
+                .toSortedMap()
+                .forEach { (switchId, channel) ->
+
+                    SwitchChannelControl(
+
+                        switchId =
                             switchId,
-                            switchChannel
-                        ) ->
-
-
-                    SwitchControlSection(
 
                         name =
-                            switchChannel.name,
+                            channel.name,
 
                         status =
-                            switchChannel.status,
+                            channel.status,
 
                         enabled =
-
                             device.status !=
                                     "ERROR" &&
 
@@ -874,136 +1251,114 @@ private fun DeviceCard(
 
                     Spacer(
                         modifier =
-                            Modifier.height(12.dp)
-                    )
-                }
-
-
-            } else {
-
-
-                /*
-                 =================================================
-                 IRON
-                 =================================================
-                */
-
-                if (
-                    device.type ==
-                    "IRON"
-                ) {
-
-
-                    Spacer(
-                        modifier =
                             Modifier.height(8.dp)
                     )
-
-
-                    val minutes =
-
-                        device
-                            .maxOnDurationSeconds /
-                                60
-
-
-                    Text(
-
-                        text =
-                            "Maximum ON Duration: " +
-                                    "$minutes minutes"
-                    )
-
-
-                    if (
-                        device.status ==
-                        "ON" &&
-
-                        device.turnedOnAt >
-                        0
-                    ) {
-
-                        Spacer(
-                            modifier =
-                                Modifier.height(4.dp)
-                        )
-
-
-                        Text(
-                            text =
-                                "Safety timer is active."
-                        )
-                    }
                 }
+        }
+    }
+}
 
 
-                /*
-                 =================================================
-                 CAMERA
-                 =================================================
-                */
+/*
+ ================================================================
+ INDIVIDUAL SWITCH CHANNEL
+ ================================================================
+ */
 
-                if (
-                    device.type ==
-                    "CAMERA"
+@Composable
+private fun SwitchChannelControl(
+
+    switchId: String,
+
+    name: String,
+
+    status: String,
+
+    enabled: Boolean,
+
+    onToggle: () -> Unit
+) {
+
+    Card(
+        modifier =
+            Modifier.fillMaxWidth()
+    ) {
+
+        Column(
+
+            modifier =
+                Modifier.padding(12.dp)
+        ) {
+
+            Row {
+
+                Column(
+                    modifier =
+                        Modifier.weight(1f)
                 ) {
 
-
-                    Spacer(
-                        modifier =
-                            Modifier.height(8.dp)
-                    )
-
-
                     Text(
-                        text =
-                            "Mock Camera Source:"
-                    )
 
+                        text =
+                            name,
+
+                        style =
+                            MaterialTheme
+                                .typography
+                                .bodyLarge
+                    )
 
                     Text(
 
                         text =
-
-                            if (
-                                device
-                                    .mockImageUrl
-                                    .isBlank()
-                            ) {
-
-                                "No mock source"
-
-                            } else {
-
-                                device.mockImageUrl
-                            },
+                            "ID: $switchId",
 
                         style =
                             MaterialTheme
                                 .typography
                                 .bodySmall
                     )
+
+                    Text(
+
+                        text =
+                            "Status: $status"
+                    )
                 }
 
 
                 Spacer(
                     modifier =
-                        Modifier.height(16.dp)
+                        Modifier.width(8.dp)
                 )
 
 
-                /*
-                 DEVICE CONTROL
-                */
+                Button(
 
-                DevicePowerButton(
+                    onClick =
+                        onToggle,
 
-                    status =
-                        device.status,
+                    enabled =
+                        enabled
+                ) {
 
-                    onToggle =
-                        onDeviceToggle
-                )
+                    Text(
+
+                        text =
+
+                            if (
+                                status ==
+                                "ON"
+                            ) {
+
+                                "OFF"
+
+                            } else {
+
+                                "ON"
+                            }
+                    )
+                }
             }
         }
     }
@@ -1012,40 +1367,89 @@ private fun DeviceCard(
 
 /*
  ================================================================
- DEVICE ON/OFF BUTTON
+ GENERIC DEVICE INTERFACE
  ================================================================
-*/
+ */
 
 @Composable
-private fun DevicePowerButton(
+private fun GenericDeviceInterface(
+
+    device: SmartDevice,
+
+    onToggle: () -> Unit
+) {
+
+    Text(
+
+        text =
+            "Device Control",
+
+        style =
+            MaterialTheme
+                .typography
+                .titleMedium
+    )
+
+    Spacer(
+        modifier =
+            Modifier.height(8.dp)
+    )
+
+    PowerButton(
+
+        status =
+            device.status,
+
+        onToggle =
+            onToggle
+    )
+}
+
+
+/*
+ ================================================================
+ COMMON POWER BUTTON
+ ================================================================
+ */
+
+@Composable
+private fun PowerButton(
 
     status: String,
 
     onToggle: () -> Unit
 ) {
 
+    val normalizedStatus =
+        status.uppercase()
 
-    val enabled =
 
-        status ==
-                "ON" ||
+    val canControl =
 
-                status ==
-                "OFF"
+        normalizedStatus == "ON" ||
+                normalizedStatus == "OFF"
 
 
     val buttonText =
 
-        if (
-            status ==
-            "ON"
+        when (
+            normalizedStatus
         ) {
 
-            "TURN OFF"
+            "ON" ->
+                "TURN OFF"
 
-        } else {
+            "OFF" ->
+                "TURN ON"
 
-            "TURN ON"
+            "ERROR" ->
+                "CONTROL DISABLED"
+
+            "DISCONNECTED" ->
+                "DISCONNECTED"
+
+            else ->
+                "CONTROL UNAVAILABLE"
         }
 
 
@@ -1055,7 +1459,7 @@ private fun DevicePowerButton(
             onToggle,
 
         enabled =
-            enabled,
+            canControl,
 
         modifier =
             Modifier.fillMaxWidth()
@@ -1068,48 +1472,38 @@ private fun DevicePowerButton(
     }
 
 
-    /*
-     ERROR
-    */
-
     if (
-        status ==
+        normalizedStatus ==
         "ERROR"
     ) {
 
         Spacer(
             modifier =
-                Modifier.height(8.dp)
+                Modifier.height(6.dp)
         )
-
 
         Text(
 
             text =
-                "Controls disabled because this device is in ERROR state."
+                "Control is disabled because the device is in ERROR state."
         )
     }
 
 
-    /*
-     DISCONNECTED
-    */
-
     if (
-        status ==
+        normalizedStatus ==
         "DISCONNECTED"
     ) {
 
         Spacer(
             modifier =
-                Modifier.height(8.dp)
+                Modifier.height(6.dp)
         )
-
 
         Text(
 
             text =
-                "Controls disabled because this device is disconnected."
+                "Control is disabled because the device is disconnected."
         )
     }
 }
@@ -1117,102 +1511,34 @@ private fun DevicePowerButton(
 
 /*
  ================================================================
- MULTI-SWITCH CHANNEL
+ DEVICE ICON
  ================================================================
-*/
+ */
 
-@Composable
-private fun SwitchControlSection(
+private fun deviceIcon(
+    device: SmartDevice
+): String {
 
-    name: String,
-
-    status: String,
-
-    enabled: Boolean,
-
-    onToggle: () -> Unit
-) {
-
-
-    Card(
-        modifier =
-            Modifier.fillMaxWidth()
+    return when (
+        device.type.uppercase()
     ) {
 
-        Column(
+        "LIGHT" ->
+            "💡"
 
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp)
-        ) {
+        "OUTLET" ->
+            "🔌"
 
+        "IRON" ->
+            "⚠"
 
-            Text(
+        "CAMERA" ->
+            "📷"
 
-                text =
-                    name,
+        "MULTI_SWITCH" ->
+            "🎛"
 
-                style =
-                    MaterialTheme
-                        .typography
-                        .bodyLarge
-            )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(4.dp)
-            )
-
-
-            Text(
-
-                text =
-                    "Status: $status",
-
-                style =
-                    MaterialTheme
-                        .typography
-                        .bodySmall
-            )
-
-
-            Spacer(
-                modifier =
-                    Modifier.height(10.dp)
-            )
-
-
-            Button(
-
-                onClick =
-                    onToggle,
-
-                enabled =
-                    enabled,
-
-                modifier =
-                    Modifier.fillMaxWidth()
-            ) {
-
-                Text(
-
-                    text =
-
-                        if (
-                            status ==
-                            "ON"
-                        ) {
-
-                            "TURN OFF"
-
-                        } else {
-
-                            "TURN ON"
-                        }
-                )
-            }
-        }
+        else ->
+            "●"
     }
 }
