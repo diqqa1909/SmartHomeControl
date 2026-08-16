@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "186939999973",
+    "project_id": "smarthomecontroller-8f61c",
+    "storage_bucket": "smarthomecontroller-8f61c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:186939999973:android:5fe011fcc591a047b9760c",
+        "android_client_info": {
+          "package_name": "com.example.smarthomecontrol"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAq8ozzMuRXsjSAt6qVVdOly8xf5EEV72M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
