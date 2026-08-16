@@ -3,17 +3,24 @@ package com.example.smarthomecontrol
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.smarthomecontrol.data.model.HomeFloor
+import com.example.smarthomecontrol.data.model.Schedule
 import com.example.smarthomecontrol.data.model.SmartDevice
 import com.example.smarthomecontrol.data.model.SwitchChannel
 import com.example.smarthomecontrol.ui.dashboard.DashboardScreen
+import com.example.smarthomecontrol.ui.schedule.ScheduleScreen
 import com.example.smarthomecontrol.ui.theme.SmartHomeControlTheme
 import com.google.firebase.Firebase
 import com.google.firebase.database.DataSnapshot
@@ -25,79 +32,43 @@ import com.google.firebase.database.database
 
 class MainActivity : ComponentActivity() {
 
-
-    /*
-     ==========================================================
-     YOUR FIREBASE DATABASE URL
-     ==========================================================
-
-     Replace this with the SAME working URL
-     you used in Checkpoint 5.
-    */
-
     private val databaseUrl =
         "https://smarthomecontroller-8f61c-default-rtdb.asia-southeast1.firebasedatabase.app/"
 
+    private lateinit var devicesRef: DatabaseReference
 
-    /*
-     ==========================================================
-     FIREBASE REFERENCES
-     ==========================================================
-    */
+    private lateinit var floorsRef: DatabaseReference
 
-    private lateinit var devicesRef:
-            DatabaseReference
+    private lateinit var schedulesRef: DatabaseReference
 
+    private lateinit var devicesListener: ValueEventListener
 
-    private lateinit var floorsRef:
-            DatabaseReference
+    private lateinit var floorsListener: ValueEventListener
 
+    private lateinit var schedulesListener: ValueEventListener
 
-    /*
-     ==========================================================
-     FIREBASE LISTENERS
-     ==========================================================
-    */
-
-    private lateinit var devicesListener:
-            ValueEventListener
-
-
-    private lateinit var floorsListener:
-            ValueEventListener
-
-
-    /*
-     ==========================================================
-     APP STATE
-     ==========================================================
-    */
-
-    private var devices by
-    mutableStateOf(
+    private var devices by mutableStateOf(
         emptyList<SmartDevice>()
     )
 
-
-    private var floors by
-    mutableStateOf(
+    private var floors by mutableStateOf(
         emptyList<HomeFloor>()
     )
 
+    private var schedules by mutableStateOf(
+        emptyList<Schedule>()
+    )
 
-    /*
-     "all"
-     "ground"
-     "first"
-    */
+    private var selectedFloorId by mutableStateOf(
+        "all"
+    )
 
-    private var selectedFloorId by
-    mutableStateOf("all")
-
-
-    private var infoMessage by
-    mutableStateOf(
+    private var infoMessage by mutableStateOf(
         "Connecting to Firebase..."
+    )
+
+    private var showingSchedules by mutableStateOf(
+        false
     )
 
 
@@ -110,12 +81,6 @@ class MainActivity : ComponentActivity() {
         )
 
 
-        /*
-         ==========================================================
-         FIREBASE REFERENCES
-         ==========================================================
-        */
-
         val database =
             Firebase.database(
                 databaseUrl
@@ -123,51 +88,36 @@ class MainActivity : ComponentActivity() {
 
 
         devicesRef =
-            database
-                .getReference(
-                    "devices"
-                )
+            database.getReference(
+                "devices"
+            )
 
 
         floorsRef =
-            database
-                .getReference(
-                    "floors"
-                )
+            database.getReference(
+                "floors"
+            )
 
 
-        /*
-         ==========================================================
-         DEVICE LISTENER
-         ==========================================================
-        */
+        schedulesRef =
+            database.getReference(
+                "schedules"
+            )
+
 
         devicesListener =
-            object :
-                ValueEventListener {
-
+            object : ValueEventListener {
 
                 override fun onDataChange(
                     snapshot: DataSnapshot
                 ) {
-
-                    /*
-                     Add any required demonstration
-                     devices that do not yet exist.
-                    */
 
                     addMissingDemoDevices(
                         snapshot
                     )
 
 
-                    /*
-                     Convert Firebase children
-                     into SmartDevice objects.
-                    */
-
-                    val loadedDevices =
-
+                    devices =
                         snapshot
                             .children
                             .mapNotNull {
@@ -180,6 +130,7 @@ class MainActivity : ComponentActivity() {
                             .sortedWith(
 
                                 compareBy<SmartDevice> {
+
                                     it.floorId
 
                                 }.thenBy {
@@ -187,10 +138,6 @@ class MainActivity : ComponentActivity() {
                                     it.name
                                 }
                             )
-
-
-                    devices =
-                        loadedDevices
 
 
                     updateInfoMessage()
@@ -207,38 +154,19 @@ class MainActivity : ComponentActivity() {
             }
 
 
-        /*
-         ==========================================================
-         FLOOR LISTENER
-         ==========================================================
-        */
-
         floorsListener =
-            object :
-                ValueEventListener {
-
+            object : ValueEventListener {
 
                 override fun onDataChange(
                     snapshot: DataSnapshot
                 ) {
-
-                    /*
-                     Automatically create
-                     Ground Floor and First Floor
-                     if they do not already exist.
-                    */
 
                     addMissingDemoFloors(
                         snapshot
                     )
 
 
-                    /*
-                     Read floor objects.
-                    */
-
-                    val loadedFloors =
-
+                    floors =
                         snapshot
                             .children
                             .mapNotNull {
@@ -249,12 +177,9 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             .sortedBy {
+
                                 it.level
                             }
-
-
-                    floors =
-                        loadedFloors
 
 
                     updateInfoMessage()
@@ -271,29 +196,61 @@ class MainActivity : ComponentActivity() {
             }
 
 
-        /*
-         ==========================================================
-         START FIREBASE REALTIME LISTENERS
-         ==========================================================
-        */
+        schedulesListener =
+            object : ValueEventListener {
 
-        devicesRef
-            .addValueEventListener(
-                devicesListener
-            )
+                override fun onDataChange(
+                    snapshot: DataSnapshot
+                ) {
+
+                    schedules =
+                        snapshot
+                            .children
+                            .mapNotNull {
+                                    child ->
+
+                                child.getValue(
+                                    Schedule::class.java
+                                )
+                            }
+                            .sortedWith(
+
+                                compareBy<Schedule> {
+
+                                    it.onHour
+
+                                }.thenBy {
+
+                                    it.onMinute
+                                }
+                            )
+                }
 
 
-        floorsRef
-            .addValueEventListener(
-                floorsListener
-            )
+                override fun onCancelled(
+                    error: DatabaseError
+                ) {
+
+                    infoMessage =
+                        "Schedule database error: ${error.message}"
+                }
+            }
 
 
-        /*
-         ==========================================================
-         UI
-         ==========================================================
-        */
+        devicesRef.addValueEventListener(
+            devicesListener
+        )
+
+
+        floorsRef.addValueEventListener(
+            floorsListener
+        )
+
+
+        schedulesRef.addValueEventListener(
+            schedulesListener
+        )
+
 
         setContent {
 
@@ -302,7 +259,11 @@ class MainActivity : ComponentActivity() {
                 Surface(
 
                     modifier =
-                        Modifier.fillMaxSize(),
+                        Modifier
+                            .fillMaxSize()
+                            .padding(
+                                top = 32.dp,
+                            ),
 
                     color =
                         MaterialTheme
@@ -310,75 +271,297 @@ class MainActivity : ComponentActivity() {
                             .background
                 ) {
 
-                    DashboardScreen(
+                    if (
+                        showingSchedules
+                    ) {
 
-                        devices =
-                            devices,
+                        ScheduleScreen(
 
-                        floors =
-                            floors,
+                            devices =
+                                devices,
 
-                        selectedFloorId =
-                            selectedFloorId,
+                            floors =
+                                floors,
 
-                        infoMessage =
-                            infoMessage,
+                            schedules =
+                                schedules,
 
-
-                        /*
-                         Floor selection
-                        */
-
-                        onFloorSelected = {
-                                floorId ->
-
-                            selectedFloorId =
-                                floorId
-                        },
-
-
-                        /*
-                         Normal device toggle
-                        */
-
-                        onDeviceToggle = {
-                                device ->
-
-                            toggleDevice(
-                                device
-                            )
-                        },
-
-
-                        /*
-                         Multi-switch toggle
-                        */
-
-                        onSwitchToggle = {
-                                device,
-                                switchId ->
-
-                            toggleMultiSwitchChannel(
-
-                                device =
+                            onSaveSchedule = {
+                                    floor,
                                     device,
+                                    onHour,
+                                    onMinute,
+                                    offHour,
+                                    offMinute,
+                                    enabled ->
 
-                                switchId =
-                                    switchId
+                                saveSchedule(
+
+                                    floor =
+                                        floor,
+
+                                    device =
+                                        device,
+
+                                    onHour =
+                                        onHour,
+
+                                    onMinute =
+                                        onMinute,
+
+                                    offHour =
+                                        offHour,
+
+                                    offMinute =
+                                        offMinute,
+
+                                    enabled =
+                                        enabled
+                                )
+                            },
+
+                            onDeleteSchedule = {
+                                    schedule ->
+
+                                deleteSchedule(
+                                    schedule
+                                )
+                            },
+
+                            onToggleSchedule = {
+                                    schedule ->
+
+                                toggleSchedule(
+                                    schedule
+                                )
+                            },
+
+                            onBack = {
+
+                                showingSchedules =
+                                    false
+                            }
+                        )
+
+                    } else {
+
+                        Column(
+                            modifier =
+                                Modifier.fillMaxSize()
+                        ) {
+
+                            Button(
+
+                                onClick = {
+
+                                    showingSchedules =
+                                        true
+                                }
+                            ) {
+
+                                Text(
+                                    text =
+                                        "Daily Schedules"
+                                )
+                            }
+
+
+                            DashboardScreen(
+
+                                devices =
+                                    devices,
+
+                                floors =
+                                    floors,
+
+                                selectedFloorId =
+                                    selectedFloorId,
+
+                                infoMessage =
+                                    infoMessage,
+
+                                onFloorSelected = {
+                                        floorId ->
+
+                                    selectedFloorId =
+                                        floorId
+                                },
+
+                                onDeviceToggle = {
+                                        device ->
+
+                                    toggleDevice(
+                                        device
+                                    )
+                                },
+
+                                onSwitchToggle = {
+                                        device,
+                                        switchId ->
+
+                                    toggleMultiSwitchChannel(
+                                        device,
+                                        switchId
+                                    )
+                                }
                             )
                         }
-                    )
+                    }
                 }
             }
         }
     }
 
 
-    /*
-     ==========================================================
-     INFO MESSAGE
-     ==========================================================
-    */
+    private fun saveSchedule(
+
+        floor: HomeFloor,
+
+        device: SmartDevice,
+
+        onHour: Int,
+
+        onMinute: Int,
+
+        offHour: Int,
+
+        offMinute: Int,
+
+        enabled: Boolean
+    ) {
+
+        val scheduleId =
+            schedulesRef
+                .push()
+                .key
+
+
+        if (
+            scheduleId == null
+        ) {
+
+            infoMessage =
+                "Could not create schedule ID."
+
+            return
+        }
+
+
+        val schedule =
+            Schedule(
+
+                id =
+                    scheduleId,
+
+                floorId =
+                    floor.id,
+
+                floorName =
+                    floor.name,
+
+                deviceId =
+                    device.id,
+
+                deviceName =
+                    device.name,
+
+                onHour =
+                    onHour,
+
+                onMinute =
+                    onMinute,
+
+                offHour =
+                    offHour,
+
+                offMinute =
+                    offMinute,
+
+                enabled =
+                    enabled
+            )
+
+
+        schedulesRef
+            .child(
+                scheduleId
+            )
+            .setValue(
+                schedule
+            )
+            .addOnSuccessListener {
+
+                infoMessage =
+                    "Daily schedule saved for ${device.name}"
+            }
+            .addOnFailureListener {
+                    exception ->
+
+                infoMessage =
+                    "Schedule save failed: ${exception.message}"
+            }
+    }
+
+
+    private fun deleteSchedule(
+        schedule: Schedule
+    ) {
+
+        schedulesRef
+            .child(
+                schedule.id
+            )
+            .removeValue()
+            .addOnSuccessListener {
+
+                infoMessage =
+                    "Schedule deleted."
+            }
+            .addOnFailureListener {
+                    exception ->
+
+                infoMessage =
+                    "Delete failed: ${exception.message}"
+            }
+    }
+
+
+    private fun toggleSchedule(
+        schedule: Schedule
+    ) {
+
+        schedulesRef
+            .child(
+                schedule.id
+            )
+            .child(
+                "enabled"
+            )
+            .setValue(
+                !schedule.enabled
+            )
+            .addOnSuccessListener {
+
+                infoMessage =
+                    if (
+                        !schedule.enabled
+                    ) {
+
+                        "Schedule enabled."
+
+                    } else {
+
+                        "Schedule disabled."
+                    }
+            }
+            .addOnFailureListener {
+                    exception ->
+
+                infoMessage =
+                    "Schedule update failed: ${exception.message}"
+            }
+    }
+
 
     private fun updateInfoMessage() {
 
@@ -388,53 +571,32 @@ class MainActivity : ComponentActivity() {
     }
 
 
-    /*
-     ==========================================================
-     CREATE MISSING FLOORS
-     ==========================================================
-    */
-
     private fun addMissingDemoFloors(
         snapshot: DataSnapshot
     ) {
 
-        val defaultFloors =
-            createDefaultFloors()
+        createDefaultFloors()
+            .forEach { floor ->
 
+                if (
+                    !snapshot
+                        .child(floor.id)
+                        .exists()
+                ) {
 
-        defaultFloors.forEach {
-                floor ->
-
-
-            if (
-                !snapshot
-                    .child(floor.id)
-                    .exists()
-            ) {
-
-                floorsRef
-                    .child(floor.id)
-                    .setValue(floor)
+                    floorsRef
+                        .child(floor.id)
+                        .setValue(floor)
+                }
             }
-        }
     }
 
-
-    /*
-     ==========================================================
-     DEFAULT FLOORS
-     ==========================================================
-    */
 
     private fun createDefaultFloors():
             List<HomeFloor> {
 
+        return listOf(
 
-        /*
-         GROUND FLOOR
-        */
-
-        val groundFloor =
             HomeFloor(
 
                 id =
@@ -451,14 +613,8 @@ class MainActivity : ComponentActivity() {
 
                 columns =
                     8
-            )
+            ),
 
-
-        /*
-         FIRST FLOOR
-        */
-
-        val firstFloor =
             HomeFloor(
 
                 id =
@@ -476,67 +632,36 @@ class MainActivity : ComponentActivity() {
                 columns =
                     8
             )
-
-
-        return listOf(
-
-            groundFloor,
-
-            firstFloor
         )
     }
 
-
-    /*
-     ==========================================================
-     CREATE MISSING DEMO DEVICES
-     ==========================================================
-    */
 
     private fun addMissingDemoDevices(
         snapshot: DataSnapshot
     ) {
 
-        val defaultDevices =
-            createDefaultDevices()
+        createDefaultDevices()
+            .forEach { device ->
 
+                if (
+                    !snapshot
+                        .child(device.id)
+                        .exists()
+                ) {
 
-        defaultDevices.forEach {
-                device ->
-
-
-            if (
-                !snapshot
-                    .child(device.id)
-                    .exists()
-            ) {
-
-                devicesRef
-                    .child(device.id)
-                    .setValue(device)
+                    devicesRef
+                        .child(device.id)
+                        .setValue(device)
+                }
             }
-        }
     }
 
-
-    /*
-     ==========================================================
-     DEFAULT DEVICES
-     ==========================================================
-    */
 
     private fun createDefaultDevices():
             List<SmartDevice> {
 
+        return listOf(
 
-        /*
-         ----------------------------------------------------------
-         GROUND FLOOR
-         LIVING ROOM LIGHT
-         ----------------------------------------------------------
-        */
-
-        val livingRoomLight =
             SmartDevice(
 
                 id =
@@ -562,17 +687,8 @@ class MainActivity : ComponentActivity() {
 
                 column =
                     3
-            )
+            ),
 
-
-        /*
-         ----------------------------------------------------------
-         GROUND FLOOR
-         TV OUTLET
-         ----------------------------------------------------------
-        */
-
-        val tvOutlet =
             SmartDevice(
 
                 id =
@@ -598,17 +714,8 @@ class MainActivity : ComponentActivity() {
 
                 column =
                     5
-            )
+            ),
 
-
-        /*
-         ----------------------------------------------------------
-         FIRST FLOOR
-         CLOTHING IRON
-         ----------------------------------------------------------
-        */
-
-        val iron =
             SmartDevice(
 
                 id =
@@ -640,17 +747,8 @@ class MainActivity : ComponentActivity() {
 
                 turnedOnAt =
                     0L
-            )
+            ),
 
-
-        /*
-         ----------------------------------------------------------
-         GROUND FLOOR
-         CAMERA
-         ----------------------------------------------------------
-        */
-
-        val camera =
             SmartDevice(
 
                 id =
@@ -679,17 +777,8 @@ class MainActivity : ComponentActivity() {
 
                 mockImageUrl =
                     "mock://front-door-camera"
-            )
+            ),
 
-
-        /*
-         ----------------------------------------------------------
-         FIRST FLOOR
-         MULTI-SWITCH
-         ----------------------------------------------------------
-        */
-
-        val multiSwitch =
             SmartDevice(
 
                 id =
@@ -719,13 +808,7 @@ class MainActivity : ComponentActivity() {
                 switches =
                     linkedMapOf(
 
-
-                        /*
-                         SWITCH 1
-                        */
-
                         "switch1" to
-
                                 SwitchChannel(
 
                                     id =
@@ -738,13 +821,7 @@ class MainActivity : ComponentActivity() {
                                         "OFF"
                                 ),
 
-
-                        /*
-                         SWITCH 2
-                        */
-
                         "switch2" to
-
                                 SwitchChannel(
 
                                     id =
@@ -757,13 +834,7 @@ class MainActivity : ComponentActivity() {
                                         "OFF"
                                 ),
 
-
-                        /*
-                         SWITCH 3
-                        */
-
                         "switch3" to
-
                                 SwitchChannel(
 
                                     id =
@@ -777,38 +848,13 @@ class MainActivity : ComponentActivity() {
                                 )
                     )
             )
-
-
-        return listOf(
-
-            livingRoomLight,
-
-            tvOutlet,
-
-            iron,
-
-            camera,
-
-            multiSwitch
         )
     }
 
 
-    /*
-     ==========================================================
-     NORMAL DEVICE ON/OFF
-     ==========================================================
-    */
-
     private fun toggleDevice(
         device: SmartDevice
     ) {
-
-
-        /*
-         ERROR devices cannot
-         be controlled.
-        */
 
         if (
             device.status ==
@@ -822,11 +868,6 @@ class MainActivity : ComponentActivity() {
         }
 
 
-        /*
-         DISCONNECTED devices cannot
-         be controlled.
-        */
-
         if (
             device.status ==
             "DISCONNECTED"
@@ -838,10 +879,6 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-
-        /*
-         Toggle ON/OFF.
-        */
 
         val newStatus =
 
@@ -859,52 +896,36 @@ class MainActivity : ComponentActivity() {
 
 
         val updates =
-            mutableMapOf<
-                    String,
-                    Any?
-                    >()
+            mutableMapOf<String, Any?>()
 
 
         updates["status"] =
             newStatus
 
 
-        /*
-         Iron safety timestamp.
-        */
-
         if (
             device.type ==
             "IRON"
         ) {
 
-            if (
-                newStatus ==
-                "ON"
-            ) {
+            updates["turnedOnAt"] =
+                if (
+                    newStatus ==
+                    "ON"
+                ) {
 
-                updates[
-                    "turnedOnAt"
-                ] =
                     System.currentTimeMillis()
 
-            } else {
+                } else {
 
-                updates[
-                    "turnedOnAt"
-                ] =
                     0L
-            }
+                }
         }
 
 
         devicesRef
-            .child(
-                device.id
-            )
-            .updateChildren(
-                updates
-            )
+            .child(device.id)
+            .updateChildren(updates)
             .addOnSuccessListener {
 
                 infoMessage =
@@ -919,23 +940,12 @@ class MainActivity : ComponentActivity() {
     }
 
 
-    /*
-     ==========================================================
-     MULTI-SWITCH CHANNEL
-     ==========================================================
-    */
-
     private fun toggleMultiSwitchChannel(
 
         device: SmartDevice,
 
         switchId: String
     ) {
-
-
-        /*
-         Block ERROR
-        */
 
         if (
             device.status ==
@@ -949,10 +959,6 @@ class MainActivity : ComponentActivity() {
         }
 
 
-        /*
-         Block DISCONNECTED
-        */
-
         if (
             device.status ==
             "DISCONNECTED"
@@ -965,21 +971,10 @@ class MainActivity : ComponentActivity() {
         }
 
 
-        /*
-         Get selected channel.
-        */
-
         val currentSwitch =
-            device
-                .switches[
-                switchId
-            ]
+            device.switches[switchId]
                 ?: return
 
-
-        /*
-         Toggle channel.
-        */
 
         val newSwitchStatus =
 
@@ -996,38 +991,22 @@ class MainActivity : ComponentActivity() {
             }
 
 
-        /*
-         Check whether another channel
-         is already ON.
-        */
-
         val anotherSwitchIsOn =
+            device.switches.any {
 
-            device
-                .switches
-                .any {
-                        entry ->
+                it.key !=
+                        switchId &&
 
-                    entry.key !=
-                            switchId &&
+                        it.value.status ==
+                        "ON"
+            }
 
-                            entry
-                                .value
-                                .status ==
-                            "ON"
-                }
-
-
-        /*
-         Overall gang-box status.
-        */
 
         val overallStatus =
 
             if (
                 newSwitchStatus ==
                 "ON" ||
-
                 anotherSwitchIsOn
             ) {
 
@@ -1039,18 +1018,12 @@ class MainActivity : ComponentActivity() {
             }
 
 
-        /*
-         Firebase multi-path update.
-        */
-
         val updates =
             mapOf<String, Any?>(
-
 
                 "switches/$switchId/status"
                         to
                         newSwitchStatus,
-
 
                 "status"
                         to
@@ -1059,12 +1032,8 @@ class MainActivity : ComponentActivity() {
 
 
         devicesRef
-            .child(
-                device.id
-            )
-            .updateChildren(
-                updates
-            )
+            .child(device.id)
+            .updateChildren(updates)
             .addOnSuccessListener {
 
                 infoMessage =
@@ -1079,24 +1048,13 @@ class MainActivity : ComponentActivity() {
     }
 
 
-    /*
-     ==========================================================
-     CLEAN UP LISTENERS
-     ==========================================================
-    */
-
     override fun onDestroy() {
 
         super.onDestroy()
 
 
-        /*
-         Device listener
-        */
-
         if (
-            ::devicesListener
-                .isInitialized
+            ::devicesListener.isInitialized
         ) {
 
             devicesRef
@@ -1106,18 +1064,24 @@ class MainActivity : ComponentActivity() {
         }
 
 
-        /*
-         Floor listener
-        */
-
         if (
-            ::floorsListener
-                .isInitialized
+            ::floorsListener.isInitialized
         ) {
 
             floorsRef
                 .removeEventListener(
                     floorsListener
+                )
+        }
+
+
+        if (
+            ::schedulesListener.isInitialized
+        ) {
+
+            schedulesRef
+                .removeEventListener(
+                    schedulesListener
                 )
         }
     }
