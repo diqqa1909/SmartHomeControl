@@ -1312,17 +1312,72 @@ class MainActivity : ComponentActivity() {
     private fun enforceLightSchedules() {
 
         if (
-            auth.currentUser ==
-            null
+            auth.currentUser == null
         ) {
-
             return
         }
 
+        val now = System.currentTimeMillis()
+
+        /*
+         ==========================================================
+         IRON SAFETY AUTO-OFF
+
+         If the iron has been ON longer than its maximum
+         allowed duration, automatically turn it OFF.
+         ==========================================================
+        */
+
+        devices
+            .filter { device ->
+                device.type == "IRON" &&
+                        device.status == "ON" &&
+                        device.turnedOnAt > 0L &&
+                        device.maxOnDurationSeconds > 0L
+            }
+            .forEach { iron ->
+
+                val elapsedTime =
+                    now - iron.turnedOnAt
+
+                val maxDurationMillis =
+                    iron.maxOnDurationSeconds * 1000L
+
+                if (
+                    elapsedTime >= maxDurationMillis
+                ) {
+
+                    devicesRef
+                        .child(iron.id)
+                        .updateChildren(
+                            mapOf(
+                                "status" to "OFF",
+                                "turnedOnAt" to 0L
+                            )
+                        )
+                        .addOnSuccessListener {
+
+                            infoMessage =
+                                "${iron.name} automatically turned OFF for safety."
+                        }
+                        .addOnFailureListener { exception ->
+
+                            infoMessage =
+                                "Iron safety shutoff failed: " +
+                                        "${exception.message}"
+                        }
+                }
+            }
+
+
+        /*
+         ==========================================================
+         LIGHT SCHEDULES
+         ==========================================================
+        */
 
         val calendar =
             Calendar.getInstance()
-
 
         val currentMinutes =
             (
@@ -1336,39 +1391,28 @@ class MainActivity : ComponentActivity() {
 
 
         devices
-            .filter {
-                    device ->
+            .filter { device ->
 
-                device.type ==
-                        "LIGHT" &&
-
+                device.type == "LIGHT" &&
                         device.scheduleEnabled
             }
-            .forEach {
-                    light ->
-
+            .forEach { light ->
 
                 if (
-                    light.status ==
-                    "ERROR" ||
-
-                    light.status ==
-                    "DISCONNECTED"
+                    light.status == "ERROR" ||
+                    light.status == "DISCONNECTED"
                 ) {
-
                     return@forEach
                 }
 
 
                 val onMinutes =
-                    light.scheduleOnHour *
-                            60 +
+                    light.scheduleOnHour * 60 +
                             light.scheduleOnMinute
 
 
                 val offMinutes =
-                    light.scheduleOffHour *
-                            60 +
+                    light.scheduleOffHour * 60 +
                             light.scheduleOffMinute
 
 
@@ -1386,14 +1430,9 @@ class MainActivity : ComponentActivity() {
 
 
                 val requiredStatus =
-                    if (
-                        shouldBeOn
-                    ) {
-
+                    if (shouldBeOn) {
                         "ON"
-
                     } else {
-
                         "OFF"
                     }
 
@@ -1404,12 +1443,8 @@ class MainActivity : ComponentActivity() {
                 ) {
 
                     devicesRef
-                        .child(
-                            light.id
-                        )
-                        .child(
-                            "status"
-                        )
+                        .child(light.id)
+                        .child("status")
                         .setValue(
                             requiredStatus
                         )
