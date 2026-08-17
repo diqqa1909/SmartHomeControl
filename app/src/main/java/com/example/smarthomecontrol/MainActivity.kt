@@ -5,13 +5,16 @@ import android.os.Handler
 import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.smarthomecontrol.data.model.HomeFloor
 import com.example.smarthomecontrol.data.model.SafetyAlert
 import com.example.smarthomecontrol.data.model.SmartDevice
@@ -287,7 +290,8 @@ class MainActivity : ComponentActivity() {
 
                 Surface(
                     modifier =
-                        Modifier.fillMaxSize(),
+                        Modifier
+                            .fillMaxSize(),
 
                     color =
                         MaterialTheme
@@ -295,177 +299,182 @@ class MainActivity : ComponentActivity() {
                             .background
                 ) {
 
-
-                    val selectedDevice =
-                        selectedDeviceId?.let {
-                                deviceId ->
-
-                            devices.find {
-                                    device ->
-
-                                device.id ==
-                                        deviceId
-                            }
-                        }
-
-
-                    when (
-                        currentScreen
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 32.dp)
                     ) {
+                        val selectedDevice =
+                            selectedDeviceId?.let {
+                                    deviceId ->
 
+                                devices.find {
+                                        device ->
 
-                        /*
-                         =========================================
-                         REPORTS
-                         =========================================
-                        */
-
-                        "reports" -> {
-
-                            ReportsScreen(
-                                usageRecords =
-                                    usageRecords,
-
-                                devices =
-                                    devices,
-
-                                alerts =
-                                    alerts,
-
-                                onBack = {
-
-                                    currentScreen =
-                                        "dashboard"
+                                    device.id ==
+                                            deviceId
                                 }
-                            )
-                        }
+                            }
 
 
-                        /*
-                         =========================================
-                         ALERTS
-                         =========================================
-                        */
-
-                        "alerts" -> {
-
-                            AlertsScreen(
-                                alerts =
-                                    alerts,
-
-                                onBack = {
-
-                                    currentScreen =
-                                        "dashboard"
-                                },
-
-                                onMarkAsRead = {
-                                        alert ->
-
-                                    markAlertAsRead(
-                                        alert
-                                    )
-                                }
-                            )
-                        }
+                        when (
+                            currentScreen
+                        ) {
 
 
-                        /*
-                         =========================================
-                         DEVICE DETAILS
-                         =========================================
-                        */
+                            /*
+                             =========================================
+                             REPORTS
+                             =========================================
+                            */
 
-                        "device" -> {
+                            "reports" -> {
 
-                            if (
-                                selectedDevice !=
-                                null
-                            ) {
+                                ReportsScreen(
+                                    usageRecords =
+                                        usageRecords,
 
-                                DeviceDetailScreen(
-                                    device =
-                                        selectedDevice,
+                                    devices =
+                                        devices,
 
-                                    infoMessage =
-                                        infoMessage,
+                                    alerts =
+                                        alerts,
 
                                     onBack = {
 
-                                        selectedDeviceId =
-                                            null
+                                        currentScreen =
+                                            "dashboard"
+                                    }
+                                )
+                            }
+
+
+                            /*
+                             =========================================
+                             ALERTS
+                             =========================================
+                            */
+
+                            "alerts" -> {
+
+                                AlertsScreen(
+                                    alerts =
+                                        alerts,
+
+                                    onBack = {
 
                                         currentScreen =
                                             "dashboard"
                                     },
 
-                                    onDeviceToggle = {
-                                            device ->
+                                    onMarkAsRead = {
+                                            alert ->
 
-                                        toggleDevice(
-                                            device
-                                        )
-                                    },
-
-                                    onSwitchToggle = {
-                                            device,
-                                            switchId ->
-
-                                        toggleMultiSwitchChannel(
-                                            device =
-                                                device,
-
-                                            switchId =
-                                                switchId
-                                        )
-                                    },
-
-                                    onSaveLightSchedule = {
-                                            device,
-                                            enabled,
-                                            onHour,
-                                            onMinute,
-                                            offHour,
-                                            offMinute ->
-
-                                        saveLightSchedule(
-                                            device =
-                                                device,
-
-                                            enabled =
-                                                enabled,
-
-                                            onHour =
-                                                onHour,
-
-                                            onMinute =
-                                                onMinute,
-
-                                            offHour =
-                                                offHour,
-
-                                            offMinute =
-                                                offMinute
+                                        markAlertAsRead(
+                                            alert
                                         )
                                     }
                                 )
+                            }
 
-                            } else {
+
+                            /*
+                             =========================================
+                             DEVICE DETAILS
+                             =========================================
+                            */
+
+                            "device" -> {
+
+                                if (
+                                    selectedDevice !=
+                                    null
+                                ) {
+
+                                    DeviceDetailScreen(
+                                        device =
+                                            selectedDevice,
+
+                                        infoMessage =
+                                            infoMessage,
+
+                                        onBack = {
+
+                                            selectedDeviceId =
+                                                null
+
+                                            currentScreen =
+                                                "dashboard"
+                                        },
+
+                                        onDeviceToggle = {
+                                                device ->
+
+                                            toggleDevice(
+                                                device
+                                            )
+                                        },
+
+                                        onSwitchToggle = {
+                                                device,
+                                                switchId ->
+
+                                            toggleMultiSwitchChannel(
+                                                device =
+                                                    device,
+
+                                                switchId =
+                                                    switchId
+                                            )
+                                        },
+
+                                        onSaveLightSchedule = {
+                                                device,
+                                                enabled,
+                                                onHour,
+                                                onMinute,
+                                                offHour,
+                                                offMinute ->
+
+                                            saveLightSchedule(
+                                                device =
+                                                    device,
+
+                                                enabled =
+                                                    enabled,
+
+                                                onHour =
+                                                    onHour,
+
+                                                onMinute =
+                                                    onMinute,
+
+                                                offHour =
+                                                    offHour,
+
+                                                offMinute =
+                                                    offMinute
+                                            )
+                                        }
+                                    )
+
+                                } else {
+
+                                    MainDashboard()
+                                }
+                            }
+
+
+                            /*
+                             =========================================
+                             DASHBOARD
+                             =========================================
+                            */
+
+                            else -> {
 
                                 MainDashboard()
                             }
-                        }
-
-
-                        /*
-                         =========================================
-                         DASHBOARD
-                         =========================================
-                        */
-
-                        else -> {
-
-                            MainDashboard()
                         }
                     }
                 }
